@@ -51,10 +51,14 @@ class DealProposal extends Model
         'invoice_uploaded_at',
         'payment_confirmed_at',
         'payment_confirmed_by_name',
+        'line_items_snapshot',
+        'catalog_snapshot',
     ];
 
     protected $casts = [
         'proposal_date' => 'date',
+        'line_items_snapshot' => 'array',
+        'catalog_snapshot' => 'array',
         'price_regular' => 'decimal:2',
         'price_discount' => 'decimal:2',
         'price_subtotal' => 'decimal:2',
@@ -71,6 +75,42 @@ class DealProposal extends Model
         'invoice_uploaded_at' => 'datetime',
         'payment_confirmed_at' => 'datetime',
     ];
+
+    protected static function booted(): void
+    {
+        static::saving(function (DealProposal $proposal): void {
+            $issuing = $proposal->client_form_sent_at || $proposal->client_approved_at
+                || in_array(strtolower((string) $proposal->status), ['sent', 'approved', 'accepted', 'contracted'], true);
+
+            if (! $issuing || is_array($proposal->catalog_snapshot)
+                || ! \Illuminate\Support\Facades\Schema::hasColumn('deal_proposals', 'catalog_snapshot')) {
+                return;
+            }
+
+            $previouslyIssued = $proposal->getOriginal('client_form_sent_at') || $proposal->getOriginal('client_approved_at')
+                || in_array(strtolower((string) $proposal->getOriginal('status')), ['sent', 'approved', 'accepted', 'contracted'], true);
+
+            if ($previouslyIssued) {
+                $proposal->catalog_snapshot = ['products' => [], 'terms' => [], 'conflicts' => [], 'legacy_issued' => true];
+                return;
+            }
+
+            if ($deal = $proposal->deal) {
+                $snapshot = app(\App\Services\ProductCatalogConfiguration::class)->forDeal($deal);
+                if (! empty($snapshot['conflicts'])) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'product_terms' => 'Resolve conflicting product term headings before issuing: ' . implode(', ', $snapshot['conflicts']),
+                    ]);
+                }
+                $proposal->catalog_snapshot = $snapshot;
+                if (\Illuminate\Support\Facades\Schema::hasColumn('deal_proposals', 'line_items_snapshot') && ! is_array($proposal->line_items_snapshot)) {
+                    $proposal->line_items_snapshot = collect(app(\App\Services\DealProposalAggregationService::class)->resolveDealLineItems($deal))
+                        ->map(fn ($item) => collect($item)->except('model')->all())
+                        ->all();
+                }
+            }
+        });
+    }
 
     public function deal(): BelongsTo
     {

@@ -33,6 +33,8 @@ class Deal extends Model
         'services',
         'total_service_fee',
         'products',
+        'services_products',
+        'client_requirements',
         'total_product_fee',
         'deal_discount',
         'scope_of_work',
@@ -92,6 +94,8 @@ class Deal extends Model
     ];
 
     protected $casts = [
+        'services_products' => 'array',
+        'client_requirements' => 'array',
         'date_of_birth' => 'date',
         'internal_date' => 'date',
         'planned_start_date' => 'date',

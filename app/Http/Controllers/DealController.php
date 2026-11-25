@@ -516,7 +516,7 @@ class DealController extends Controller
                 ->where('service_name', '!=', '');
 
             if (Schema::hasColumn('services', 'status')) {
-                $query->where('status', 'Active');
+                $query->whereRaw('LOWER(status) = ?', ['active']);
             }
 
             $services = $query->orderBy('service_name')->get();
@@ -607,7 +607,7 @@ class DealController extends Controller
                 ->where('product_name', '!=', '')
                 ->when(
                     Schema::hasColumn('products', 'status'),
-                    fn ($query) => $query->whereIn('status', ['Pending Approval', 'Active'])
+                    fn ($query) => $query->whereRaw('LOWER(status) IN (?, ?)', ['pending approval', 'active'])
                 )
                 ->orderBy('product_name')
                 ->get();
@@ -3499,5 +3499,22 @@ class DealController extends Controller
             'finance' => $project->deal?->internal_finance ?: 'Finance',
             'office_of_president' => $project->deal?->internal_president ?: 'Office of the President',
         ];
+    }
+
+    public function catalogConfiguration(Request $request): JsonResponse
+    {
+        $selection = app(\App\Services\DealCatalogSelection::class);
+        $selection->authorize($request->user());
+
+        $validated = $request->validate([
+            'deal_id' => ['nullable', 'integer', 'exists:deals,id'],
+            'customer_type' => ['required', 'in:Business,Individual'],
+        ]);
+
+        $deal = ! empty($validated['deal_id']) ? Deal::findOrFail($validated['deal_id']) : null;
+
+        return response()->json(
+            $selection->configuration($selection->fromRequest($request, $deal), $validated['customer_type'])
+        );
     }
 }

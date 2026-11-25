@@ -1105,7 +1105,7 @@ class DealProposalController extends Controller
     {
         $services = Service::query()
             ->whereNull('company_id')
-            ->where('status', 'Active')
+            ->whereRaw('LOWER(status) = ?', ['active'])
             ->orderBy('service_name')
             ->get(['service_name', 'service_area', 'service_area_other']);
 
@@ -1144,7 +1144,7 @@ class DealProposalController extends Controller
     private function productAreaOfferRows(): array
     {
         $products = Product::query()
-            ->where('status', 'Active')
+            ->whereRaw('LOWER(status) = ?', ['active'])
             ->orderBy('product_name')
             ->get(['product_name', 'product_area', 'product_area_other']);
 

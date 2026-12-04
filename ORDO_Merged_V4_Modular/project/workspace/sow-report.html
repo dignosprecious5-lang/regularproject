@@ -286,6 +286,21 @@
           reportTargetEnd: workOrderRecord.targetEnd || projectRecord.target || "—",
         };
         Object.entries(projectInformation).forEach(([id,value])=>{const element=document.getElementById(id);if(element)element.textContent=value;});
+        if (!ORDO_STATE.clientReportCommunications.length && ORDO.allTasks().every(({task}) => !(task.executionWorkspace?.updates || []).length)) {
+          const defaultTaskList = ORDO.allTasks();
+          const samplePayloads = [
+            { id: "upd-seed-1", text: "Completed review of corporate records and verified shareholdings.", user: "Rubeca Potayre", at: "2026-09-02T10:15:00.000Z", files: [{ id: "att-seed-1", name: "Existing Stock and Transfer Book.pdf", type: "PDF", addedAt: "2026-09-02T10:15:00.000Z", updateId: "upd-seed-1" }] },
+            { id: "upd-seed-2", text: "Confirmed share certificates and transfer allocation.", user: "Rubeca Potayre", at: "2026-09-04T14:30:00.000Z", files: [] },
+            { id: "upd-seed-3", text: "Drafted Deed of Assignment and routed for client review.", user: "John Kelly Abalde", at: "2026-09-06T09:45:00.000Z", files: [] },
+          ];
+          samplePayloads.forEach((sample, idx) => {
+            const target = defaultTaskList[idx]?.task;
+            if (!target) return;
+            target.executionWorkspace ||= { updates: [], attachments: [] };
+            target.executionWorkspace.updates.push({ ...sample, reportToClient: true, submissionType: "client", timing: { working: Number(target.seconds || 1800), paused: 0, total: Number(target.seconds || 1800) } });
+            if (sample.files.length) target.executionWorkspace.attachments.push(...sample.files);
+          });
+        }
         ORDO.allTasks().forEach(({task, stream}) => (task.executionWorkspace?.updates || []).forEach((update) => {
           if (update.reportToClient === false) return;
           if (ORDO_STATE.clientReportCommunications.some((entry) => entry.updateId === update.id)) return;

@@ -126,6 +126,23 @@ const ORDO_DEFAULT = {
           status: "Completed",
           seconds: 2880,
           report: true,
+          executionWorkspace: {
+            updates: [
+              {
+                id: "upd-t1-1",
+                text: "Completed review of Articles of Incorporation, GIS, and Stock & Transfer Book. Verified existing shareholdings.",
+                user: "Rubeca Potayre",
+                at: "2026-09-02T10:15:00.000Z",
+                reportToClient: true,
+                submissionType: "both",
+                files: [{ id: "att-t1-1", name: "Existing Stock and Transfer Book.pdf", type: "PDF", addedAt: "2026-09-02T10:15:00.000Z", updateId: "upd-t1-1" }],
+                timing: { working: 2880, paused: 0, total: 2880 },
+              },
+            ],
+            attachments: [
+              { id: "att-t1-1", name: "Existing Stock and Transfer Book.pdf", type: "PDF", addedAt: "2026-09-02T10:15:00.000Z", updateId: "upd-t1-1" },
+            ],
+          },
         },
         {
           id: "t2",
@@ -135,6 +152,21 @@ const ORDO_DEFAULT = {
           status: "Completed",
           seconds: 3180,
           report: true,
+          executionWorkspace: {
+            updates: [
+              {
+                id: "upd-t2-1",
+                text: "Confirmed share certificates and par value allocation for Dany and Ronald transfer to X10.",
+                user: "Rubeca Potayre",
+                at: "2026-09-04T14:30:00.000Z",
+                reportToClient: true,
+                submissionType: "client",
+                files: [],
+                timing: { working: 3180, paused: 0, total: 3180 },
+              },
+            ],
+            attachments: [],
+          },
         },
         {
           id: "t3",
@@ -144,6 +176,33 @@ const ORDO_DEFAULT = {
           status: "In Progress",
           seconds: 4200,
           report: true,
+          executionWorkspace: {
+            updates: [
+              {
+                id: "upd-t3-1",
+                text: "Drafted Deed of Assignment and Secretary's Certificate; routed for initial client review.",
+                user: "Rubeca Potayre",
+                at: "2026-09-06T09:45:00.000Z",
+                reportToClient: true,
+                submissionType: "both",
+                files: [{ id: "att-t3-1", name: "Draft Deed of Assignment.pdf", type: "PDF", addedAt: "2026-09-06T09:45:00.000Z", updateId: "upd-t3-1" }],
+                timing: { working: 2400, paused: 0, total: 2400 },
+              },
+              {
+                id: "upd-t3-2",
+                text: "Incorporated client comments on transferor details and updated signature blocks.",
+                user: "John Kelly Abalde",
+                at: "2026-09-07T16:20:00.000Z",
+                reportToClient: true,
+                submissionType: "client",
+                files: [],
+                timing: { working: 4200, paused: 0, total: 4200 },
+              },
+            ],
+            attachments: [
+              { id: "att-t3-1", name: "Draft Deed of Assignment.pdf", type: "PDF", addedAt: "2026-09-06T09:45:00.000Z", updateId: "upd-t3-1" },
+            ],
+          },
         },
         {
           id: "t4",
@@ -153,6 +212,21 @@ const ORDO_DEFAULT = {
           status: "Pending Client",
           seconds: 1800,
           report: true,
+          executionWorkspace: {
+            updates: [
+              {
+                id: "upd-t4-1",
+                text: "Sent checklist of valid IDs, TINs, and original stock certificates needed from transferors.",
+                user: "Rubeca Potayre",
+                at: "2026-09-08T11:00:00.000Z",
+                reportToClient: true,
+                submissionType: "client",
+                files: [],
+                timing: { working: 1800, paused: 600, total: 2400 },
+              },
+            ],
+            attachments: [],
+          },
         },
         {
           id: "t5",

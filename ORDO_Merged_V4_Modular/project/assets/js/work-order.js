@@ -12,7 +12,8 @@
   const now = () => new Date().toISOString();
   const selected = (values, value) => (values || []).includes(value) ? " selected" : "";
   const options = (items, values) => items.map((item) => `<option${selected(values, item)}>${esc(item)}</option>`).join("");
-  const multi = (field, items, values, label) => `<details class="wo-multi" data-field="${field}"><summary>${esc((values || []).join(", ") || `Select ${label}`)}</summary><div class="wo-multi-menu">${items.map((item)=>`<label><input type="checkbox" value="${esc(item)}"${(values||[]).includes(item)?" checked":""}> ${esc(item)}</label>`).join("")}</div></details>`;
+  const multi = (field, items, values, label) => `<details class="wo-multi" data-field="${field}"><summary>${esc((values || []).join(", ") || `Select ${label}`)}</summary><div class="wo-multi-menu"><input type="search" class="wo-multi-search" placeholder="Search ${label.toLowerCase()}..." aria-label="Search ${label.toLowerCase()}">${items.map((item)=>`<label><input type="checkbox" value="${esc(item)}"${(values||[]).includes(item)?" checked":""}> ${esc(item)}</label>`).join("")}</div></details>`;
+  let roleSearchQuery = "";
   const seconds = (base, started) => Number(base || 0) + (started ? Math.max(0, Math.floor((Date.now() - new Date(started).getTime()) / 1000)) : 0);
   const fmt = (value) => { const n=Math.max(0,Math.floor(value||0)); return `${String(Math.floor(n/3600)).padStart(2,"0")}:${String(Math.floor((n%3600)/60)).padStart(2,"0")}:${String(n%60).padStart(2,"0")}`; };
 
@@ -104,17 +105,44 @@
         ${sourceField("Source Deal",project.deal)}${sourceField("Client",project.client)}${sourceField("Business / Company",project.business)}${sourceField("Service / Project",workOrder.service)}
         ${sourceField("Service Area",workOrder.serviceArea)}${sourceField("Engagement Type",workOrder.engagementType)}${sourceField("Target Start Date",workOrder.targetStart)}${sourceField("Target Project End Date",workOrder.targetEnd)}
       </div></section>
-      <section class="card"><div class="cardhead"><div><strong>Project Roles &amp; Accountability</strong><div class="imeta">One assignment per row, with one or more responsibilities and people.</div></div></div><div class="cardbody"><div class="wo-table-wrap"><table class="wo-table" id="projectRoles"><thead><tr><th>Project Role</th><th>Responsibility</th><th>Assigned Person</th><th>Acknowledgment Status</th></tr></thead><tbody>${tableRows(workOrder.projectRoles,"project")}</tbody></table></div><div class="wo-footer"><button class="btn" id="addProjectRole">+ Add Project Role</button><p class="wo-note">Acknowledgment becomes available after approved assignments are notified.</p></div></div></section>
+      <section class="card"><div class="cardhead"><div><strong>Project Roles &amp; Accountability</strong><div class="imeta">One assignment per row, with one or more responsibilities and people.</div></div><input type="search" id="roleSearch" class="wo-role-search" value="${esc(roleSearchQuery)}" placeholder="Search role, responsibility, or person..." aria-label="Search project roles"></div><div class="cardbody"><div class="wo-table-wrap"><table class="wo-table" id="projectRoles"><thead><tr><th>Project Role</th><th>Responsibility</th><th>Assigned Person</th><th>Acknowledgment Status</th></tr></thead><tbody>${tableRows(workOrder.projectRoles,"project")}</tbody></table></div><div class="wo-footer"><button class="btn" id="addProjectRole">+ Add Project Role</button><p class="wo-note">Acknowledgment becomes available after approved assignments are notified.</p></div></div></section>
       <section class="card"><div class="cardhead"><div><strong>Stage Roles &amp; Accountability</strong><div class="imeta">Each lifecycle stage has one row for every standard responsibility category.</div></div></div><div class="cardbody"><div class="wo-table-wrap"><table class="wo-table" id="stageRoles"><thead><tr><th>Stage</th><th>Responsibility</th><th>Assigned Person</th><th>Acknowledgment Status</th></tr></thead><tbody>${tableRows(workOrder.stageAssignments,"stage")}</tbody></table></div><div class="wo-footer"><p class="wo-note">Assign one or more people independently under each responsibility row.</p></div></div></section>
       <section class="card"><div class="cardhead"><div><strong>Stage Schedule</strong><div class="imeta">Define the planned start and end date for every project lifecycle stage.</div></div></div><div class="cardbody"><div class="wo-table-wrap"><table class="wo-table wo-schedule" id="stageSchedule"><thead><tr><th>Stage</th><th>Target Start Date</th><th>Target End Date</th></tr></thead><tbody>${workOrder.stageSchedule.map((row)=>`<tr data-stage="${esc(row.stage)}"><td><strong>${esc(row.stage)}</strong></td><td><input type="date" data-schedule="targetStart" value="${esc(row.targetStart||"")}" aria-label="${esc(row.stage)} target start date"></td><td><input type="date" data-schedule="targetEnd" value="${esc(row.targetEnd||"")}" min="${esc(row.targetStart||"")}" aria-label="${esc(row.stage)} target end date"></td></tr>`).join("")}</tbody></table></div><div class="wo-footer"><p class="wo-note">Target end date cannot be earlier than the stage target start date.</p></div></div></section>
     </div>`;
   }
+  function applyRoleSearch() {
+    const q = roleSearchQuery.trim().toLowerCase();
+    document.querySelectorAll("#projectRoles tbody tr").forEach((tr) => {
+      if (!q) { tr.style.display = ""; return; }
+      const roleVal = tr.querySelector('input[data-field="role"]')?.value || "";
+      const summaryText = [...tr.querySelectorAll(".wo-multi summary")].map((s) => s.textContent).join(" ");
+      const statusVal = tr.querySelector('select[data-field="acknowledgment"]')?.value || "";
+      const haystack = `${roleVal} ${summaryText} ${statusVal}`.toLowerCase();
+      tr.style.display = haystack.includes(q) ? "" : "none";
+    });
+  }
   function bindTable(id, collection) {
     document.querySelectorAll(`#${id} tbody tr`).forEach((tr)=>{
       tr.querySelectorAll("[data-field]").forEach((el)=>el.onchange=()=>updateRow(collection,tr.dataset.id,el.dataset.field,el));
+      tr.querySelectorAll(".wo-multi-search").forEach((searchInput)=>{
+        searchInput.onclick=(e)=>e.stopPropagation();
+        searchInput.oninput=()=>{
+          const q = searchInput.value.trim().toLowerCase();
+          searchInput.closest(".wo-multi-menu").querySelectorAll("label").forEach((lbl)=>{
+            lbl.style.display = !q || lbl.textContent.toLowerCase().includes(q) ? "" : "none";
+          });
+        };
+      });
       const roleInput=tr.querySelector('input[data-field="role"]'); if(roleInput) roleInput.oninput=()=>{const row=collection.find(x=>x.id===tr.dataset.id); row.role=roleInput.value; ORDO_SAVE();};
       const remove=tr.querySelector("[data-remove]"); if(remove)remove.onclick=()=>{const index=collection.findIndex(x=>x.id===tr.dataset.id); if(index>=0) collection.splice(index,1); ORDO_SAVE(); render();};
     });
+    if (id === "projectRoles") {
+      const roleSearch = document.getElementById("roleSearch");
+      if (roleSearch) {
+        roleSearch.oninput = () => { roleSearchQuery = roleSearch.value; applyRoleSearch(); };
+        applyRoleSearch();
+      }
+    }
   }
   function bindSchedule() {
     document.querySelectorAll("#stageSchedule tbody tr").forEach((tr) => {

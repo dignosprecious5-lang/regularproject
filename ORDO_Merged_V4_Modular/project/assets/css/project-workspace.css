@@ -1996,3 +1996,29 @@ button:focus-visible {
   display: inline-flex;
   align-items: center;
 }
+
+/* Role & dropdown search inputs */
+.wo-role-search {
+  min-width: 260px;
+  max-width: 340px;
+  padding: 7px 12px;
+  border: 1px solid #d5deec;
+  border-radius: 8px;
+  background: #fff;
+  color: #1e2a3b;
+  font-size: 13px;
+}
+.wo-role-search:focus {
+  outline: none;
+  border-color: #3158e6;
+  box-shadow: 0 0 0 3px rgba(49, 88, 230, 0.12);
+}
+.wo-multi-search {
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 6px 8px;
+  border: 1px solid #d5deec;
+  border-radius: 6px;
+  font-size: 12px;
+  background: #f9fbfe;
+}

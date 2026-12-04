@@ -303,9 +303,33 @@
     try {
       localStorage.setItem(KEY, JSON.stringify(db));
     } catch {
-      throw new Error(
-        "Changes could not be saved. Browser storage may be full or unavailable.",
-      );
+      // Trim large binary dataUrls across stored project states so updates and attachment records always persist
+      for (const s of Object.values(db.states || {})) {
+        (s.streams || []).forEach((st) =>
+          (st.tasks || []).forEach((t) => {
+            (t.executionWorkspace?.attachments || []).forEach((att) => {
+              if (att.dataUrl) att.dataUrl = "";
+            });
+            (t.executionWorkspace?.updates || []).forEach((u) => {
+              (u.files || []).forEach((f) => {
+                if (f.dataUrl) f.dataUrl = "";
+              });
+            });
+          }),
+        );
+        (s.clientReportCommunications || []).forEach((c) => {
+          (c.files || []).forEach((f) => {
+            if (f.dataUrl) f.dataUrl = "";
+          });
+        });
+      }
+      try {
+        localStorage.setItem(KEY, JSON.stringify(db));
+      } catch {
+        throw new Error(
+          "Changes could not be saved. Browser storage may be full or unavailable.",
+        );
+      }
     }
   }
   window.ORDO_SAVE = persist;

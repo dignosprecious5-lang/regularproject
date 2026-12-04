@@ -2053,3 +2053,21 @@ button:focus-visible {
 .wo-combo.open .wo-multi-menu {
   display: block;
 }
+
+/* Clean single-line buttons and visibility pills in Attachment / Document tables */
+.doc-table td {
+  vertical-align: middle;
+}
+.doc-table .btn,
+.doc-table button {
+  white-space: nowrap;
+  height: auto;
+  min-height: 32px;
+  padding: 6px 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.doc-table .badge {
+  white-space: nowrap;
+}

@@ -36,14 +36,15 @@
       .execution-stream-head h3 { margin:0 0 4px; color:#203a7c; font-size: 13px; }
       .execution-stream-kpis { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px; }
       .execution-stream-kpis span { padding:5px 8px; border:1px solid #d8e1f0; border-radius:7px; background:#fff; color:#667085; font-size: 12px; }
-      .execution-task-head, .execution-task-row { display:grid; grid-template-columns:minmax(210px,1.45fr) minmax(150px,1fr) 112px 112px 105px 118px; gap:0; align-items:center; }
+      .execution-stream { overflow-x:auto; }
+      .execution-task-head, .execution-task-row { display:grid; grid-template-columns:minmax(220px,1.5fr) minmax(160px,1fr) minmax(150px,0.9fr) minmax(140px,0.85fr) minmax(130px,0.8fr) 118px; gap:12px; align-items:center; min-width:960px; }
       .execution-task-head { padding:8px 14px; background:#fbfcfe; border-bottom:1px solid #e7ebf2; color:#8a94a7; font-size: 12px; font-weight:800; letter-spacing:.4px; text-transform:uppercase; }
       .execution-task-row { min-height:64px; padding:0 14px; border-bottom:1px solid #edf0f5; }
       .execution-task-row:last-child { border-bottom:0; }
       .execution-task-row > div { padding:10px 8px; min-width:0; }
       .execution-schedule { display:grid; gap:3px; color:#5d6980; font-size: 12px; }
       .execution-schedule strong { color:#34415d; }
-      .schedule-state { display:inline-flex; width:max-content; padding:4px 7px; border-radius:999px; font-size: 12px; font-weight:800; }
+      .schedule-state { display:inline-flex; align-items:center; width:max-content; max-width:100%; padding:4px 9px; border-radius:999px; font-size: 12px; font-weight:700; white-space:nowrap; }
       .schedule-state.good { background:#eaf6ef; color:#277653; }
       .schedule-state.warning { background:#fff4dd; color:#946515; }
       .schedule-state.overdue { background:#fff0f0; color:#b23c3c; }

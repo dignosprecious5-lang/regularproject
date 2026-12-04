@@ -1989,3 +1989,10 @@ button:focus-visible {
   cursor: default !important;
   pointer-events: none !important;
 }
+
+/* Clean single-line status badges and table readability */
+.badge {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+}

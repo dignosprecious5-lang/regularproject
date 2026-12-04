@@ -295,11 +295,8 @@
           };
         });
       }
-      document.querySelectorAll("#life .stage").forEach((link, index) => {
-        const url = new URL(link.href, location.href);
-        url.searchParams.set("stage", index);
-        link.href = url.href;
-        link.classList.toggle("selected", index === management.selected);
+      document.querySelectorAll("#life .stage").forEach((node, index) => {
+        node.classList.toggle("selected", index === management.selected);
       });
     }
     const current =
@@ -340,7 +337,7 @@
           (s, i) => {
             const state = `${i < current ? "done" : i === current ? "current" : "upcoming"}${i === management.selected ? " selected" : ""}`;
             const node = i < current ? "✓" : "";
-            return `<a class="stage ${state}" href="${routes[i]}.html?project=${p.id}&stage=${i}" aria-current="${i === current ? "step" : "false"}"><span class="stage-node" aria-hidden="true">${node}</span><span class="stage-copy"><small>${s}</small></span></a>`;
+            return `<div class="stage ${state}" aria-current="${i === current ? "step" : "false"}"><span class="stage-node" aria-hidden="true">${node}</span><span class="stage-copy"><small>${s}</small></span></div>`;
           },
         )
         .join("");

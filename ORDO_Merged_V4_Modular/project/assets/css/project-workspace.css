@@ -1983,3 +1983,9 @@ button:focus-visible {
     width: 100%;
   }
 }
+
+/* Non-clickable lifecycle pipeline steps */
+.life .stage {
+  cursor: default !important;
+  pointer-events: none !important;
+}

@@ -31,3 +31,17 @@ td[data-column="action"]>.btn{display:inline-flex;align-items:center;justify-con
   font-weight: 400 !important;
   text-transform: none !important;
 }
+
+/* Keep Create Project / Create Regular modal inputs regular weight (not bold) */
+.create-fields label {
+  font-weight: 600;
+}
+.create-fields input,
+.create-fields select {
+  font-weight: 400 !important;
+  text-transform: none !important;
+}
+.create-path strong,
+.create-workstreams strong {
+  font-weight: 600;
+}

@@ -2068,6 +2068,10 @@ button:focus-visible {
   align-items: center;
   justify-content: center;
 }
-.doc-table .badge {
+.doc-table .badge,
+.doc-table .pill,
+.doc-table th,
+.doc-table td:nth-child(6),
+.doc-table td:nth-child(7) {
   white-space: nowrap;
 }

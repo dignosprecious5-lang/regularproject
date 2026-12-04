@@ -311,27 +311,37 @@
           const records = ORDO_STATE.clientReportCommunications;
           return records;
         }
+        function reportsForTasks(tasks) {
+          const taskIds=new Set(tasks.map((task)=>String(task.id)));
+          const updateIds=new Set(tasks.flatMap((task)=>clientUpdatesFor(task).map((update)=>String(update.id))));
+          return (ORDO_STATE.clientReportCommunications||[]).filter((entry)=>taskIds.has(String(entry.taskId))||updateIds.has(String(entry.updateId))).sort((a,b)=>new Date(b.sentAt)-new Date(a.sentAt));
+        }
+        function attachmentDataUrl(fileId) {
+          for (const {task} of reportTasks()) {
+            const match = (task.executionWorkspace?.attachments || []).find((a) => String(a.id) === String(fileId));
+            if (match?.dataUrl) return match.dataUrl;
+          }
+          return "";
+        }
         function r() {
           const allTasks = reportTasks();
           const summaryFor=(streams)=>{const children=streams.flatMap((stream)=>(stream.tasks||[]).map((task)=>({task,stream}))),count=(status)=>children.filter(({task})=>reportStatus(task.status)===status).length;return [["Main Tasks",streams.length],["Child Tasks",children.length],["Done",count("Done")],["In Progress",count("In Progress")],["On Hold",count("On Hold")]].map(([label,value])=>`<div class="report-summary-card"><span>${label}</span><strong>${value}</strong></div>`).join("");};
           document.getElementById("reportSummary").innerHTML=summaryFor(ORDO_STATE.streams||[]);
           document.getElementById("outScopeReportSummary").innerHTML=summaryFor(approvedOutScopeStreams());
           const renderRows=(collection,prefix)=>{const rows=[];collection.forEach((stream,streamIndex)=>{
-            const streamUpdates=stream.tasks.flatMap(clientUpdatesFor),status=streamStatus(stream);
+            const streamUpdates=reportsForTasks(stream.tasks||[]),status=streamStatus(stream);
             rows.push(`<tr class="main-task"><td>${prefix}${streamIndex+1}</td><td>${ORDO.esc(stream.name)}</td><td>Main SOW task / workstream</td><td><span class="report-role">${ORDO.esc(responsibilityText(stream))}</span></td><td>${ORDO.esc(assignedText(stream,"Project Manager"))}</td><td><button class="report-update-btn" data-stream-scope="${prefix?"out":"within"}" data-stream-index="${streamIndex}">${streamUpdates.length} update${streamUpdates.length===1?"":"s"}</button></td><td><span class="report-status ${statusClass(status)}">${ORDO.esc(reportStatus(status))}</span></td></tr>`);
-            stream.tasks.forEach((task,taskIndex)=>{const updates=clientUpdatesFor(task),status=task.status||"Not Started";rows.push(`<tr class="report-coverage-row"><td>${prefix}${streamIndex+1}.${taskIndex+1}</td><td>↳ ${ORDO.esc(stream.name)}</td><td>${ORDO.esc(task.title)}</td><td><span class="report-role">${ORDO.esc(responsibilityText(task))}</span></td><td>${ORDO.esc(assignedText(task))}</td><td><button class="report-update-btn" data-task-id="${ORDO.esc(task.id)}">${updates.length} update${updates.length===1?"":"s"}</button></td><td><span class="report-status ${statusClass(status)}">${ORDO.esc(reportStatus(status))}</span></td></tr>`);});
+            (stream.tasks||[]).forEach((task,taskIndex)=>{const updates=reportsForTasks([task]),status=task.status||"Not Started";rows.push(`<tr class="report-coverage-row"><td>${prefix}${streamIndex+1}.${taskIndex+1}</td><td>↳ ${ORDO.esc(stream.name)}</td><td>${ORDO.esc(task.title)}</td><td><span class="report-role">${ORDO.esc(responsibilityText(task))}</span></td><td>${ORDO.esc(assignedText(task))}</td><td><button class="report-update-btn" data-task-id="${ORDO.esc(task.id)}">${updates.length} update${updates.length===1?"":"s"}</button></td><td><span class="report-status ${statusClass(status)}">${ORDO.esc(reportStatus(status))}</span></td></tr>`);});
           });return rows.join("");};
           document.getElementById("items").innerHTML=renderRows(ORDO_STATE.streams||[],"")||'<tr><td colspan="7" class="report-empty">No approved Within Scope tasks are available.</td></tr>';
           document.getElementById("outScopeItems").innerHTML=renderRows(approvedOutScopeStreams(),"OOS-")||'<tr><td colspan="7" class="report-empty">No approved Out of Scope tasks are recorded.</td></tr>';
           renderClientReportHistory();
         }
         function openUpdates(title, tasks) {
-          const taskIds=new Set(tasks.map((task)=>String(task.id)));
-          const updateIds=new Set(tasks.flatMap((task)=>clientUpdatesFor(task).map((update)=>String(update.id))));
-          const reports=(ORDO_STATE.clientReportCommunications||[]).filter((entry)=>taskIds.has(String(entry.taskId))||updateIds.has(String(entry.updateId))).sort((a,b)=>new Date(b.sentAt)-new Date(a.sentAt));
+          const reports = reportsForTasks(tasks);
           document.getElementById("updatesModalTitle").textContent=title;
           document.getElementById("updatesModalMeta").textContent=`${reports.length} client report${reports.length===1?"":"s"} recorded for this SOW item`;
-          document.getElementById("updatesModalBody").innerHTML=reports.length?reports.map((entry)=>`<article class="client-report-entry"><div><h4>${ORDO.esc(entry.type)} — ${ORDO.esc(entry.taskTitle||title)}</h4><div class="delivery-proof"><span class="delivery-status">${ORDO.esc(entry.status)}</span><span>To: ${ORDO.esc(entry.recipient)}</span><span>Originally sent: ${new Date(entry.sentAt).toLocaleString()}</span><span>Last sent: ${new Date(entry.lastSentAt||entry.sentAt).toLocaleString()}</span><span>Attempts: ${Number(entry.attempts||1)}</span><span>Proof ID: ${ORDO.esc(entry.proofId)}</span></div>${entry.text?`<p>${ORDO.esc(entry.text)}</p>`:""}${entry.files?.length?`<p><strong>Attachments:</strong> ${entry.files.map((file)=>ORDO.esc(file.name)).join(", ")}</p>`:""}</div><button class="btn resend-client-report" type="button" data-report-id="${ORDO.esc(entry.id)}">Resend to Client</button></article>`).join(""):'<p class="report-empty">No updates have been sent to the client for this item.</p>';
+          document.getElementById("updatesModalBody").innerHTML=reports.length?reports.map((entry)=>`<article class="client-report-entry"><div><h4>${ORDO.esc(entry.type)} — ${ORDO.esc(entry.taskTitle||title)}</h4><div class="delivery-proof"><span class="delivery-status">${ORDO.esc(entry.status)}</span><span>To: ${ORDO.esc(entry.recipient)}</span><span>Originally sent: ${new Date(entry.sentAt).toLocaleString()}</span><span>Last sent: ${new Date(entry.lastSentAt||entry.sentAt).toLocaleString()}</span><span>Attempts: ${Number(entry.attempts||1)}</span><span>Proof ID: ${ORDO.esc(entry.proofId)}</span></div>${entry.text?`<p>${ORDO.esc(entry.text)}</p>`:""}${entry.files?.length?`<p><strong>Attachments:</strong> ${entry.files.map((file)=>`<button type="button" class="report-attachment-link" data-file-id="${ORDO.esc(file.id||"")}" data-file-name="${ORDO.esc(file.name||"file")}" style="background:none;border:0;padding:0;color:#2554c7;text-decoration:underline;cursor:pointer;font:inherit;">${ORDO.esc(file.name)}</button>`).join(", ")}</p>`:""}</div><button class="btn resend-client-report" type="button" data-report-id="${ORDO.esc(entry.id)}">Resend to Client</button></article>`).join(""):'<p class="report-empty">No updates have been sent to the client for this item.</p>';
           document.getElementById("updatesModal").classList.add("open");
         }
         const updateClick=(event)=>{const button=event.target.closest(".report-update-btn");if(!button)return;if(button.dataset.taskId){const found=reportTasks().find(({task})=>String(task.id)===button.dataset.taskId);if(found)openUpdates(found.task.title,[found.task]);return;}const collection=button.dataset.streamScope==="out"?approvedOutScopeStreams():(ORDO_STATE.streams||[]),stream=collection[Number(button.dataset.streamIndex)];if(stream)openUpdates(stream.name,stream.tasks);};
@@ -340,6 +350,22 @@
         document.getElementById("closeUpdatesModal").onclick=()=>document.getElementById("updatesModal").classList.remove("open");
         document.getElementById("updatesModal").onclick=(event)=>{if(event.target.id==="updatesModal")event.currentTarget.classList.remove("open");};
         document.getElementById("updatesModalBody").onclick = (event) => {
+          const attBtn = event.target.closest(".report-attachment-link");
+          if (attBtn) {
+            const url = attachmentDataUrl(attBtn.dataset.fileId);
+            if (url) {
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = attBtn.dataset.fileName || "attachment";
+              a.target = "_blank";
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+            } else {
+              location.href = `attachment.html?project=${ORDO_PROJECT_ID}`;
+            }
+            return;
+          }
           const button = event.target.closest(".resend-client-report");
           if (!button) return;
           const entry = ORDO_STATE.clientReportCommunications.find((item) => item.id === button.dataset.reportId);

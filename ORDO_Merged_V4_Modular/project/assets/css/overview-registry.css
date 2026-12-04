@@ -21,3 +21,13 @@ td[data-column="action"]>.btn{display:inline-flex;align-items:center;justify-con
   padding: 0 !important;
   cursor: pointer;
 }
+
+/* Keep filter inputs and dropdowns regular weight (not bold) */
+.registry-filters label {
+  font-weight: 600;
+}
+.registry-filters input,
+.registry-filters select {
+  font-weight: 400 !important;
+  text-transform: none !important;
+}
